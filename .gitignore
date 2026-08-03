@@ -1,0 +1,20 @@
+# Python environment & Anaconda files
+venv/
+.env
+*.pyc
+__pycache__/
+
+# Data & Models (Do not upload large CSVs or DB files to GitHub)
+data/raw/
+data/processed/
+models/*.joblib
+models/*.pkl
+
+# dbt target outputs
+target/
+dbt_modules/
+dbt_packages/
+
+# System files
+.DS_Store
+Thumbs.db
