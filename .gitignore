@@ -1,20 +1,48 @@
-# Python environment & Anaconda files
+# ==========================================
+# Environments & Virtual Environments
+# ==========================================
 venv/
+.venv/
+env/
+.env/
+bin/
+lib/
+include/
+
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
 .env
-*.pyc
+*.env
+
+# ==========================================
+# Jupyter Notebook Checkpoints & Cache
+# ==========================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# ==========================================
+# Python Cache & Compiled Files
+# ==========================================
 __pycache__/
+*.py[cod]
+*$py.class
+*.so
 
-# Data & Models (Do not upload large CSVs or DB files to GitHub)
-data/raw/
-data/processed/
-models/*.joblib
-models/*.pkl
+# ==========================================
+# Data & Large Files (Keep raw/large data local)
+# ==========================================
+# Uncomment if you want to prevent pushing heavy raw CSVs/databases:
+# data/raw/*
+# *.csv
+# *.sqlite
+# *.db
 
-# dbt target outputs
-target/
-dbt_modules/
-dbt_packages/
-
-# System files
+# ==========================================
+# IDE & System Files
+# ==========================================
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
