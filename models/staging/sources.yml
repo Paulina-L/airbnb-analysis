@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: airbnb
+    description: Raw Airbnb data imported from CSV into MySQL
+    database: airbnb_db
+    schema: airbnb_db
+    tables:
+      - name: raw_listings
+        description: Raw listings table loaded from CSV

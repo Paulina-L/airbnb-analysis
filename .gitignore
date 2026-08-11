@@ -31,18 +31,18 @@ __pycache__/
 *.so
 
 # ==========================================
-# Data & Large Files (Keep raw/large data local)
-# ==========================================
-# Uncomment if you want to prevent pushing heavy raw CSVs/databases:
-# data/raw/*
-# *.csv
-# *.sqlite
-# *.db
-
-# ==========================================
 # IDE & System Files
 # ==========================================
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+#===========================================
+# DBT
+#===========================================
+profiles.yml
+target/
+dbt_packages/
+logs/
+
