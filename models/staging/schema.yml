@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_airbnb_listings
+    description: "Cleaned listings data from raw source"
+    columns:
+      - name: id
+        description: "Unique identifier for the listing"
+        tests:
+        - unique
+        - not_null
+
+      - name: listing_name
+        description: "Name of the airbnb property"
+        tests: 
+        - not_null
