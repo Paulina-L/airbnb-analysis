@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_airbnb_listings
+    description: "Enriched table containing all source data plus engineered features for EDA in Pytohn, Streamlit app"
+    columns:
+      - name: id
+        description: "The primary key for each listing."
+        tests:
+          - unique
+          - not_null
+      - name: price
+        description: "The listing price per night."
+        tests:
+          - not_null
+      - name: log_price
+        description: "Natural log of the price, used as the target variable for regression models."
+      - name: price_tier
+        description: "Categorical tier based on neighborhood pricing."
+        tests:
+          - accepted_values:
+              values: ['Budget', 'Mid-Range', 'Luxury']

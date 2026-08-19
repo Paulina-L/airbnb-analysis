@@ -38,7 +38,7 @@ cleaned AS(
                 CAST(COALESCE(`minimum nights`, 1) AS SIGNED) AS minimum_nights, 
                 CAST(COALESCE(`number of reviews`, 0) AS SIGNED) AS number_of_reviews,
                 -- leave NULL
-                CAST(`last review` AS DATE) AS last_review, 
+                STR_TO_DATE(`last review`, '%m/%d/%Y') AS last_review,
                 COALESCE(`reviews per month`, 0.0) AS reviews_per_month,
                 CAST(COALESCE(`review rate number`, 0) AS SIGNED) AS review_rate_number,
                 -- has to be at least 1, so set it to default
