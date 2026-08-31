@@ -1,16 +1,41 @@
-version: 2
+ersion: 2
 
 models:
   - name: stg_airbnb_listings
-    description: "Cleaned listings data from raw source"
-    columns:
-      - name: id
-        description: "Unique identifier for the listing"
-        tests:
-        - unique
-        - not_null
+    description: >
+      Staged airbnb listings. Casts data types, removes duplicates, and converts blank strings to NULLs.
 
-      - name: listing_name
-        description: "Name of the airbnb property"
-        tests: 
-        - not_null
+      Dropped columns:
+        - license: 100% unpopulated / null in raw extract.
+        - country, country_code: Redundant (dataset is NYC / US only).
+
+    columns:
+      - name: listing_id
+        description: "Primary key of the listing."
+        tests:
+          - unique
+          - not_null
+
+      - name: host_id
+        description: "Identifier for the host entity."
+        tests:
+          - not_null
+
+      - name: price
+        description: "Cleaned nightly price in USD."
+        tests:
+          - not_null
+
+      - name: room_type
+        description: "Categorical space type."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room']
+
+      - name: is_instant_bookable
+        description: "Binary flag indicating instant booking availability."
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]

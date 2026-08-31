@@ -2,9 +2,23 @@ version: 2
 
 sources:
   - name: airbnb
-    description: Raw Airbnb data imported from CSV into MySQL
+    description: "Raw Airbnb listings dataset loaded directly from CSV into MySQL."
     database: airbnb_db
     schema: airbnb_db
     tables:
       - name: raw_listings
-        description: Raw listings table loaded from CSV
+        description: "Raw listing extract containing uncleaned string currencies, dates, and host metadata."
+        columns:
+          - name: id
+            description: "Raw listing identifier."
+            tests:
+              - not_null:
+                  config:
+                    severity: warn
+
+          - name: price
+            description: "Raw price string containing currency symbols and commas."
+            tests:
+              - not_null:
+                  config:
+                    severity: warn
