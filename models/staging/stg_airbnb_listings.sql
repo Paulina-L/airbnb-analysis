@@ -19,11 +19,11 @@ type_cast_and_cleaned AS (
         NULLIF(TRIM(cancellation_policy), '') AS cancellation_policy,
         NULLIF(TRIM(house_rules), '') AS house_rules,
 
-        -- coordinates
+        -- geo coordinates
         CAST(lat AS DECIMAL(10, 8)) AS latitude,
         CAST(`long` AS DECIMAL(10, 8)) AS longitude,
 
-        -- boolean
+        -- boolean flag
         CAST(COALESCE(instant_bookable, 0) AS UNSIGNED) AS is_instant_bookable,
 
         -- currency parsing (strip '$' and ',')
@@ -40,25 +40,25 @@ type_cast_and_cleaned AS (
             ) AS DECIMAL(10, 2)
         ) AS service_fee,
 
-        -- numerical data
+        -- numerical data, some as singed for now (there are some nagitves to check later)
         CAST(`minimum nights` AS SIGNED) AS minimum_nights,
-        CAST(`number of reviews` AS UNSIGNED) AS total_reviews,
+        CAST(`number of reviews` AS UNSIGNED) AS number_of_reviews,
         CAST(`reviews per month` AS DECIMAL(5, 2)) AS reviews_per_month,
         CAST(`review rate number` AS UNSIGNED) AS review_rate_number,
         CAST(`calculated host listings count` AS UNSIGNED) AS calculated_host_listings_count,
         CAST(`availability 365` AS SIGNED) AS availability_365,
         CAST(`Construction year` AS UNSIGNED) AS construction_year,
 
-        -- date
+        -- date parsing
         STR_TO_DATE(`last review`, '%m/%d/%Y') AS last_review_date
 
     FROM source
 ),
 
-filtered_and_deduped AS (
+filtered_and_deduplicated AS (
     SELECT 
         *,
-        -- deduplication: keep the record with the most recent review
+        -- deduplication rule: keep the record with the most recent review (in case of a tie pick one with higher price)
         ROW_NUMBER() OVER (
             PARTITION BY listing_id 
             ORDER BY last_review_date DESC, price DESC
@@ -86,12 +86,12 @@ SELECT
     price,
     service_fee,
     minimum_nights,
-    total_reviews,
+    number_of_reviews,
     last_review_date,
     reviews_per_month,
     review_rate_number,
     calculated_host_listings_count,
     availability_365,
     house_rules
-FROM filtered_and_deduped
+FROM filtered_and_deduplicated
 WHERE row_num = 1

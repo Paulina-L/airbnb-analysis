@@ -6,28 +6,28 @@ models:
       Staged airbnb listings. Casts data types, removes duplicates, and converts blank strings to NULLs.
 
       Dropped columns:
-        - license: 100% unpopulated / null in raw extract.
-        - country, country_code: Redundant (dataset is NYC / US only).
+        - license: 100% is NULL
+        - country, country_code: redundant (dataset is NYC / US only).
 
     columns:
       - name: listing_id
-        description: "Primary key of the listing."
+        description: "Primary key"
         tests:
           - unique
           - not_null
 
       - name: host_id
-        description: "Identifier for the host entity."
+        description: "Id for the host"
         tests:
           - not_null
 
       - name: price
-        description: "Cleaned nightly price in USD."
+        description: "Cleaned price per night (USD)."
         tests:
           - not_null
 
       - name: room_type
-        description: "Categorical space type."
+        description: "Categorical data - type of the room."
         tests:
           - not_null
           - accepted_values:
