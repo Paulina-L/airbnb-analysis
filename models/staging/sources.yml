@@ -1,24 +1,29 @@
 version: 2
 
 sources:
-  - name: airbnb
-    description: "Raw Airbnb dataset loaded directly from CSV into MySQL."
-    database: airbnb_db
-    schema: airbnb_db
+  - name: raw_nyc_airbnb
+    description: "Raw NYC Airbnb listings ingested from AWS S3 into PostgreSQL 17."
+    database: "{{ env_var('POSTGRES_DB', 'airbnb_dw') }}"
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: { count: 7, period: day }
+      error_after: { count: 30, period: day }
+
     tables:
-      - name: raw_listings
-        description: "Imported raw data"
+      - name: airbnb_listings
+        description: "Raw Airbnb listings landed as schema-resilient TEXT columns plus _loaded_at metadata."
         columns:
           - name: id
-            description: "Raw listing id."
-            tests:
+            description: "Raw listing identifier."
+            data_tests:
               - not_null:
                   config:
                     severity: warn
 
           - name: price
-            description: "Raw price"
-            tests:
+            description: "Raw nightly listing price string (e.g., '$150 ')."
+            data_tests:
               - not_null:
                   config:
                     severity: warn
