@@ -2,13 +2,39 @@ version: 2
 
 models:
   - name: int_airbnb_listings
-    description: "Enriched table containing staged listing data plus engineered pricing features (log_price, price_tier) for Python ML modeling and the Streamlit app."
+    description: >
+      Enriched listing-level intermediate model combining cleaned NYC Airbnb attributes,
+      clamped outlier bounds, host portfolio segmentation, neighbourhood market ratios,
+      revenue proxies, and snapshot-anchored temporal features for downstream marts and ML.
     columns:
       - name: listing_id
         description: "Primary key uniquely identifying each listing."
         data_tests:
           - unique
           - not_null
+
+      - name: host_id
+        description: "Unique identifier of the listing host."
+        data_tests:
+          - not_null
+
+      - name: is_verified_host
+        description: "Boolean flag indicating whether the host's identity is verified."
+        data_tests:
+          - not_null
+
+      - name: host_listing_count
+        description: "Total deduplicated active listings managed by this host in the dataset."
+        data_tests:
+          - not_null
+
+      - name: host_segment
+        description: "Host portfolio classification based on listing count."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Single-Listing Host', 'Multi-Listing Host', 'Commercial Operator']
 
       - name: price
         description: "Cleaned nightly listing price in USD."
@@ -20,10 +46,40 @@ models:
         data_tests:
           - not_null
 
+      - name: total_first_night_cost
+        description: "Combined nightly price plus Airbnb service fee in USD."
+        data_tests:
+          - not_null
+
+      - name: price_vs_neighbourhood_ratio
+        description: "Ratio of listing price to average nightly price in the same neighbourhood."
+        data_tests:
+          - not_null
+
       - name: price_tier
-        description: "Categorical price tier (Budget, Mid-Range, Luxury) segmented by neighbourhood tercile."
+        description: "Categorical price tier (Budget, Mid-Range, Luxury) segmented by neighbourhood tercile (with borough fallback for small neighbourhoods)."
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['Budget', 'Mid-Range', 'Luxury']
+
+      - name: minimum_nights_cleaned
+        description: "Minimum nights clamped to [1, 365] bounds."
+        data_tests:
+          - not_null
+
+      - name: availability_365_cleaned
+        description: "Annual availability days clamped to [0, 365] bounds."
+        data_tests:
+          - not_null
+
+      - name: estimated_booked_nights_365
+        description: "Estimated annual booked nights calculated as 365 minus availability_365_cleaned."
+        data_tests:
+          - not_null
+
+      - name: estimated_annual_revenue
+        description: "Estimated annual revenue proxy calculated as price multiplied by estimated_booked_nights_365."
+        data_tests:
+          - not_null
