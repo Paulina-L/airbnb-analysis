@@ -28,7 +28,13 @@ type_cast_and_cleaned AS (
         --- big number of nieghbourhoods, if null = unknown
         COALESCE(NULLIF(TRIM(neighbourhood), ''), 'Unknown') AS neighbourhood,
 
-        NULLIF(TRIM(room_type), '') AS room_type,
+        CASE
+            WHEN LOWER(TRIM(room_type)) = 'entire home/apt' THEN 'Entire home/apt'
+            WHEN LOWER(TRIM(room_type)) = 'private room' THEN 'Private room'
+            WHEN LOWER(TRIM(room_type)) = 'shared room' THEN 'Shared room'
+            WHEN LOWER(TRIM(room_type)) = 'hotel room' THEN 'Hotel room'
+            ELSE 'Unknown'
+        END AS room_type,
 
         CASE
             WHEN LOWER(TRIM(cancellation_policy)) = 'flexible' THEN 'Flexible'
