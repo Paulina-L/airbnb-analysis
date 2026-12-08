@@ -28,12 +28,12 @@ models:
           - not_null
 
       - name: room_type
-        description: "Categorical room type classification."
+        description: "Standardized listing accommodation type ('Entire home/apt', 'Private room', 'Shared room', 'Hotel room', or 'Unknown')."
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room']
+                values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room', 'Unknown']
 
       - name: is_instant_bookable
         description: "Boolean flag indicating whether guests can book without prior host approval (defaults to FALSE if missing)."
