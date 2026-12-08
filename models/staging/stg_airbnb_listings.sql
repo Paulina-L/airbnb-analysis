@@ -32,9 +32,19 @@ type_cast_and_cleaned AS (
         NULLIF(TRIM(cancellation_policy), '') AS cancellation_policy,
         NULLIF(TRIM(house_rules), '') AS house_rules,
 
-        -- Geo coordinates
-        CAST(NULLIF(TRIM(lat), '') AS NUMERIC(10, 8)) AS latitude,
-        CAST(NULLIF(TRIM(long), '') AS NUMERIC(11, 8)) AS longitude,
+        -- Geo coordinates (validated within NYC metro bounding box)
+        CASE
+            WHEN CAST(NULLIF(TRIM(lat), '') AS NUMERIC(10, 8)) BETWEEN 40.47 AND 40.92
+             AND CAST(NULLIF(TRIM(long), '') AS NUMERIC(11, 8)) BETWEEN -74.26 AND -73.70
+                THEN CAST(NULLIF(TRIM(lat), '') AS NUMERIC(10, 8))
+            ELSE NULL
+        END AS latitude,
+        CASE
+            WHEN CAST(NULLIF(TRIM(lat), '') AS NUMERIC(10, 8)) BETWEEN 40.47 AND 40.92
+             AND CAST(NULLIF(TRIM(long), '') AS NUMERIC(11, 8)) BETWEEN -74.26 AND -73.70
+                THEN CAST(NULLIF(TRIM(long), '') AS NUMERIC(11, 8))
+            ELSE NULL
+        END AS longitude,
 
         -- Native PostgreSQL BOOLEAN flag
         CASE
