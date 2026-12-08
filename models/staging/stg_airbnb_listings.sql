@@ -70,19 +70,19 @@ type_cast_and_cleaned AS (
             FALSE
         ) AS is_instant_bookable,
 
-        -- Currency parsing (strip '$' and ',' and whitespace)
-        CAST(
-            NULLIF(
-                TRIM(REPLACE(REPLACE(price, '$', ''), ',', '')),
-                ''
-            ) AS NUMERIC(10, 2)
-        ) AS price,
-        CAST(
-            NULLIF(
-                TRIM(REPLACE(REPLACE(service_fee, '$', ''), ',', '')),
-                ''
-            ) AS NUMERIC(10, 2)
-        ) AS service_fee,
+        -- Currency parsing (regex-guarded against malformed text & negative/overflow values)
+        CASE
+            WHEN REGEXP_REPLACE(TRIM(price), '[\$,\s]', '', 'g') ~ '^[0-9]{1,8}(\.[0-9]{1,2})?$'
+             AND CAST(REGEXP_REPLACE(TRIM(price), '[\$,\s]', '', 'g') AS NUMERIC(10, 2)) > 0
+                THEN CAST(REGEXP_REPLACE(TRIM(price), '[\$,\s]', '', 'g') AS NUMERIC(10, 2))
+            ELSE NULL
+        END AS price,
+
+        CASE
+            WHEN REGEXP_REPLACE(TRIM(service_fee), '[\$,\s]', '', 'g') ~ '^[0-9]{1,8}(\.[0-9]{1,2})?$'
+                THEN CAST(REGEXP_REPLACE(TRIM(service_fee), '[\$,\s]', '', 'g') AS NUMERIC(10, 2))
+            ELSE NULL
+        END AS service_fee,
 
         -- Numerical metrics (kept as INTEGER to allow negative outlier inspection in intermediate)
         CAST(NULLIF(TRIM(minimum_nights), '') AS INTEGER) AS minimum_nights,
