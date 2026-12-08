@@ -91,7 +91,15 @@ type_cast_and_cleaned AS (
         CAST(NULLIF(TRIM(review_rate_number), '') AS INTEGER) AS review_rate_number,
         CAST(NULLIF(TRIM(calculated_host_listings_count), '') AS INTEGER) AS calculated_host_listings_count,
         CAST(NULLIF(TRIM(availability_365), '') AS INTEGER) AS availability_365,
-        CAST(NULLIF(TRIM(construction_year), '') AS INTEGER) AS construction_year,
+
+
+        -- Construction year (regex-guarded against malformed text & overflow, bounded to valid NYC range)
+        CASE
+            WHEN TRIM(construction_year) ~ '^[0-9]{4}(\.0+)?$'
+             AND CAST(TRIM(construction_year) AS NUMERIC)::INTEGER BETWEEN 1800 AND {{ var('snapshot_year') }}
+                THEN CAST(TRIM(construction_year) AS NUMERIC)::INTEGER
+            ELSE NULL
+        END AS construction_year,
 
         -- Date parsing (MM/DD/YYYY)
         TO_DATE(NULLIF(TRIM(last_review), ''), 'MM/DD/YYYY') AS last_review_date,

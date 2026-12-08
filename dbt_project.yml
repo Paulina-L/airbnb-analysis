@@ -27,3 +27,6 @@ models:
     marts:
       +schema: marts
       +materialized: table
+
+vars:
+  snapshot_year: 2022

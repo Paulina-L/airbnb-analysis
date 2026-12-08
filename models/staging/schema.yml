@@ -81,3 +81,11 @@ models:
           - accepted_values:
               arguments:
                 values: ['Flexible', 'Moderate', 'Strict', 'Unknown']
+
+      - name: construction_year
+        description: "Year the listing building was constructed (regex-validated and bounded between 1800 and snapshot_year)."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 1800
+              max_value: 2022
