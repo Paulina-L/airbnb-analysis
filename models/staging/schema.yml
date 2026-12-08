@@ -36,12 +36,14 @@ models:
                 values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room']
 
       - name: is_instant_bookable
-        description: "Boolean flag indicating whether instant booking is enabled."
+        description: "Boolean flag indicating whether guests can book without prior host approval (defaults to FALSE if missing)."
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [true, false]
+              config:
+                quote: false
                 
       - name: neighbourhood_group
         description: "NYC borough name (standardized, defaulting to 'Unknown' when missing or unrecognized)."

@@ -46,11 +46,15 @@ type_cast_and_cleaned AS (
             ELSE NULL
         END AS longitude,
 
-        -- Native PostgreSQL BOOLEAN flag
-        CASE
-            WHEN LOWER(TRIM(instant_bookable)) IN ('true', 't', '1', 'yes') THEN TRUE
-            ELSE FALSE
-        END AS is_instant_bookable,
+        -- BOOLEAN flag
+        COALESCE(
+            CASE
+                WHEN LOWER(TRIM(instant_bookable)) IN ('true', 't', '1', 'yes') THEN TRUE
+                WHEN LOWER(TRIM(instant_bookable)) IN ('false', 'f', '0', 'no') THEN FALSE
+                ELSE NULL
+            END,
+            FALSE
+        ) AS is_instant_bookable,
 
         -- Currency parsing (strip '$' and ',' and whitespace)
         CAST(
