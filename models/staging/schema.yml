@@ -42,3 +42,11 @@ models:
           - accepted_values:
               arguments:
                 values: [true, false]
+                
+      - name: neighbourhood_group
+        description: "NYC borough name (standardized, defaulting to 'Unknown' when missing or unrecognized)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island', 'Unknown']

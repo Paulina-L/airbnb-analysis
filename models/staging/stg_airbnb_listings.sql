@@ -15,9 +15,14 @@ type_cast_and_cleaned AS (
 
         -- Standardize konwn typos in the NYC Airbnb dataset
         CASE LOWER(TRIM(neighbourhood_group))
+            WHEN 'manhattan' THEN 'Manhattan'
             WHEN 'manhatan' THEN 'Manhattan'
+            WHEN 'brooklyn' THEN 'Brooklyn'
             WHEN 'brookln' THEN 'Brooklyn'
-            ELSE NULLIF(TRIM(neighbourhood_group), '')
+            WHEN 'queens' THEN 'Queens'
+            WHEN 'bronx' THEN 'Bronx'
+            WHEN 'staten island' THEN 'Staten Island'
+            ELSE 'Unknown'
         END AS neighbourhood_group,
 
         NULLIF(TRIM(neighbourhood), '') AS neighbourhood,
