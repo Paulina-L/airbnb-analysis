@@ -55,3 +55,19 @@ models:
         description: "NYC neighborhood name (defaulting to 'Unknown' when missing)."
         data_tests:
           - not_null
+
+      - name: latitude
+        description: "Listing latitude (validated within NYC bounding box 40.47 to 40.92)."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 40.47
+                max_value: 40.92
+
+      - name: longitude
+        description: "Listing longitude (validated within NYC bounding box -74.26 to -73.70)."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -74.26
+                max_value: -73.70
