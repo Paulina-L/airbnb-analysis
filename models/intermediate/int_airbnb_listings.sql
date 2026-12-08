@@ -61,7 +61,10 @@ market_and_host_metrics AS (
         ROUND(price * (365 - availability_365_cleaned), 2) AS estimated_annual_revenue,
 
         -- Host portfolio metrics (computed from deduplicated warehouse listings)
-        COUNT(*) OVER (PARTITION BY host_id) AS host_listing_count,
+        GREATEST(
+            COALESCE(calculated_host_listings_count, 1),
+             COUNT(*) OVER (PARTITION BY host_id)
+        ) AS host_listing_count,
 
         -- Local market context
         COUNT(*) OVER (PARTITION BY neighbourhood) AS neighbourhood_listing_count,
