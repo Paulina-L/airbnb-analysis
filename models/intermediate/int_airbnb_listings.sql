@@ -111,7 +111,17 @@ SELECT
     neighbourhood_listing_count,
     neighbourhood_avg_price,
     borough_avg_price,
-    ROUND(price / NULLIF(neighbourhood_avg_price, 0), 2) AS price_vs_neighbourhood_ratio,
+    ROUND(
+        price / NULLIF(
+            CASE
+                WHEN neighbourhood <> 'Unknown' AND neighbourhood_listing_count >= 10
+                    THEN neighbourhood_avg_price
+                ELSE borough_avg_price
+            END,
+            0
+        ),
+        2
+    ) AS price_vs_neighbourhood_ratio,
 
     -- Property & policy attributes
     room_type,
@@ -130,8 +140,8 @@ SELECT
     service_fee_ratio,
     total_first_night_cost,
     CASE
-        -- Use neighbourhood tercile when sample size >= 10, else fall back to borough tercile
-        WHEN neighbourhood_listing_count >= 10 THEN
+        -- Use neighbourhood tercile when known and sample size >= 10, else fall back to borough tercile
+        WHEN neighbourhood <> 'Unknown' AND neighbourhood_listing_count >= 10 THEN
             CASE neighbourhood_tier_id
                 WHEN 1 THEN 'Budget'
                 WHEN 2 THEN 'Mid-Range'

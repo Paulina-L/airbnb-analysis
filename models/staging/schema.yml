@@ -50,3 +50,8 @@ models:
           - accepted_values:
               arguments:
                 values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island', 'Unknown']
+                
+      - name: neighbourhood
+        description: "NYC neighborhood name (defaulting to 'Unknown' when missing)."
+        data_tests:
+          - not_null
