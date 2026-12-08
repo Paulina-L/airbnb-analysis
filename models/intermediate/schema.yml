@@ -24,12 +24,12 @@ models:
           - not_null
 
       - name: host_listing_count
-        description: "Total deduplicated active listings managed by this host in the dataset."
+        description: "Host portfolio size derived from calculated_host_listings_count (floored at 1)."
         data_tests:
           - not_null
 
       - name: host_segment
-        description: "Host portfolio classification based on listing count."
+        description: "Host portfolio tier based on host_listing_count."
         data_tests:
           - not_null
           - accepted_values:
