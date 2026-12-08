@@ -29,7 +29,15 @@ type_cast_and_cleaned AS (
         COALESCE(NULLIF(TRIM(neighbourhood), ''), 'Unknown') AS neighbourhood,
 
         NULLIF(TRIM(room_type), '') AS room_type,
-        NULLIF(TRIM(cancellation_policy), '') AS cancellation_policy,
+
+        CASE
+            WHEN LOWER(TRIM(cancellation_policy)) = 'flexible' THEN 'Flexible'
+            WHEN LOWER(TRIM(cancellation_policy)) = 'moderate' THEN 'Moderate'
+            WHEN LOWER(TRIM(cancellation_policy)) = 'strict' THEN 'Strict'
+            ELSE 'Unknown'
+        END AS cancellation_policy,
+
+        
         NULLIF(TRIM(house_rules), '') AS house_rules,
 
         -- Geo coordinates (validated within NYC metro bounding box)

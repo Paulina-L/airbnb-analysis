@@ -73,3 +73,11 @@ models:
               arguments:
                 min_value: -74.26
                 max_value: -73.70
+
+      - name: cancellation_policy
+        description: "Standardized listing cancellation policy ('Flexible', 'Moderate', 'Strict', or 'Unknown')."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Flexible', 'Moderate', 'Strict', 'Unknown']
