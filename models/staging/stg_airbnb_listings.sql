@@ -70,13 +70,14 @@ type_cast_and_cleaned AS (
 filtered_and_deduplicated AS (
     SELECT
         *,
-        -- Keep the most recently reviewed record per listing_id (NULLS LAST required in Postgres DESC sort)
+        -- Keep the most recently reviewed record per listing_id
         ROW_NUMBER() OVER (
             PARTITION BY listing_id
             ORDER BY last_review_date DESC NULLS LAST, price DESC
         ) AS row_num
     FROM type_cast_and_cleaned
     WHERE listing_id IS NOT NULL
+      AND host_id IS NOT NULL
       AND price IS NOT NULL
       AND price > 0
 )
