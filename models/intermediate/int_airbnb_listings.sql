@@ -16,7 +16,15 @@ WITH base_cleaned AS (
         cancellation_policy,
         room_type,
         construction_year,
+
+        CASE
+          WHEN construction_year IS NOT NULL
+              THEN GREATEST(0, {{ var('snapshot_year') }} - construction_year)
+          ELSE NULL
+        END AS building_age_years,
+
         price,
+
         COALESCE(service_fee, 0) AS service_fee,
         minimum_nights,
         -- Clamp minimum_nights to realistic [1, 365] bounds for ML/BI stability
@@ -82,12 +90,8 @@ market_and_host_metrics AS (
         ) AS borough_tier_id,
 
         -- Snapshot-relative temporal features
-        (dataset_snapshot_date - last_review_date) AS days_since_last_review,
-        CASE
-            WHEN construction_year BETWEEN 1800 AND EXTRACT(YEAR FROM dataset_snapshot_date)::INT
-                THEN EXTRACT(YEAR FROM dataset_snapshot_date)::INT - construction_year
-            ELSE NULL
-        END AS building_age_years
+        (dataset_snapshot_date - last_review_date) AS days_since_last_review
+
     FROM base_cleaned
 )
 
