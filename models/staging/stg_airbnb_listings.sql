@@ -25,7 +25,9 @@ type_cast_and_cleaned AS (
             ELSE 'Unknown'
         END AS neighbourhood_group,
 
-        NULLIF(TRIM(neighbourhood), '') AS neighbourhood,
+        --- big number of nieghbourhoods, if null = unknown
+        COALESCE(NULLIF(TRIM(neighbourhood), ''), 'Unknown') AS neighbourhood,
+
         NULLIF(TRIM(room_type), '') AS room_type,
         NULLIF(TRIM(cancellation_policy), '') AS cancellation_policy,
         NULLIF(TRIM(house_rules), '') AS house_rules,

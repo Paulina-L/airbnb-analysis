@@ -83,3 +83,8 @@ models:
         description: "Estimated annual revenue proxy calculated as price multiplied by estimated_booked_nights_365."
         data_tests:
           - not_null
+          
+      - name: neighbourhood
+        description: "NYC neighborhood name (defaulting to 'Unknown' when missing)."
+        data_tests:
+          - not_null
