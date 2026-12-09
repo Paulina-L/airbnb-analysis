@@ -30,3 +30,4 @@ models:
 
 vars:
   snapshot_year: 2022
+  snapshot_date: '2022-05-21'
