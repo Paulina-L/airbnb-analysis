@@ -18,15 +18,17 @@ WITH base_cleaned AS (
         construction_year,
 
         CASE
-          WHEN construction_year IS NOT NULL
-              THEN GREATEST(0, {{ var('snapshot_year') }} - construction_year)
-          ELSE NULL
+            WHEN construction_year IS NOT NULL
+                THEN GREATEST(0, {{ var('snapshot_year') }} - construction_year)
+            ELSE NULL
         END AS building_age_years,
 
         price,
-
+        LN(price) AS log_price,
         COALESCE(service_fee, 0) AS service_fee,
-        
+        price + COALESCE(service_fee, 0) AS total_first_night_cost,
+        ROUND(COALESCE(service_fee, 0) / NULLIF(price, 0), 3) AS service_fee_ratio,
+
         minimum_nights,
         -- Clamp minimum_nights to realistic [1, 365] bounds for ML/BI stability
         CASE
@@ -38,9 +40,15 @@ WITH base_cleaned AS (
         COALESCE(number_of_reviews, 0) AS number_of_reviews,
         COALESCE(number_of_reviews, 0) > 0 AS has_reviews,
         last_review_date,
+        CASE
+            WHEN last_review_date IS NOT NULL
+                THEN GREATEST(0, CAST('{{ var("snapshot_date") }}' AS DATE) - last_review_date)
+            ELSE NULL
+        END AS days_since_last_review,
         COALESCE(reviews_per_month, 0) AS reviews_per_month,
         review_rate_number,
         calculated_host_listings_count,
+
         availability_365,
         -- Clamp availability_365 into valid [0, 365] calendar bounds
         CASE
@@ -48,31 +56,46 @@ WITH base_cleaned AS (
             WHEN availability_365 > 365 THEN 365
             ELSE availability_365
         END AS availability_365_cleaned,
+
+        CASE
+            WHEN availability_365 IS NULL OR availability_365 <= 0 THEN TRUE
+            ELSE FALSE
+        END AS is_zero_availability,
+
+        365 - CASE
+            WHEN availability_365 IS NULL OR availability_365 < 0 THEN 0
+            WHEN availability_365 > 365 THEN 365
+            ELSE availability_365
+        END AS estimated_booked_nights_365,
+
+        ROUND(
+            price * (
+                365 - CASE
+                    WHEN availability_365 IS NULL OR availability_365 < 0 THEN 0
+                    WHEN availability_365 > 365 THEN 365
+                    ELSE availability_365
+                END
+            ),
+            2
+        ) AS estimated_annual_revenue,
+
         house_rules,
+        house_rules IS NOT NULL AS has_house_rules,
+        COALESCE(LENGTH(house_rules) > 380, FALSE) AS is_extensive_house_rules,
+
         _loaded_at
-
-
     FROM {{ ref('stg_airbnb_listings') }}
     WHERE price > 0
-    AND price IS NOT NULL
+      AND price IS NOT NULL
 ),
 
 market_and_host_metrics AS (
     SELECT
         *,
-        -- ML target variable
-        LN(price) AS log_price,
-
-        -- Total cost & revenue proxies
-        price + service_fee AS total_first_night_cost,
-        ROUND(service_fee / NULLIF(price, 0), 3) AS service_fee_ratio,
-        365 - availability_365_cleaned AS estimated_booked_nights_365,
-        ROUND(price * (365 - availability_365_cleaned), 2) AS estimated_annual_revenue,
-
         -- Host portfolio metrics (computed from deduplicated warehouse listings)
         GREATEST(
             COALESCE(calculated_host_listings_count, 1),
-             COUNT(*) OVER (PARTITION BY host_id)
+            COUNT(*) OVER (PARTITION BY host_id)
         ) AS host_listing_count,
 
         -- Local market context
@@ -88,16 +111,7 @@ market_and_host_metrics AS (
         NTILE(3) OVER (
             PARTITION BY neighbourhood_group
             ORDER BY price ASC, listing_id ASC
-        ) AS borough_tier_id,
-
-        -- Snapshot-relative temporal features
-        CASE
-            WHEN last_review_date IS NOT NULL
-                THEN GREATEST(0, CAST('{{ var("snapshot_date") }}' AS DATE) - last_review_date)
-            ELSE NULL
-        END AS days_since_last_review
-
-
+        ) AS borough_tier_id
     FROM base_cleaned
 )
 
@@ -145,6 +159,8 @@ SELECT
     minimum_nights,
     minimum_nights_cleaned,
     house_rules,
+    has_house_rules,
+    is_extensive_house_rules,
 
     -- Pricing, tiers & revenue proxies
     price,
@@ -167,8 +183,10 @@ SELECT
                 WHEN 3 THEN 'Luxury'
             END
     END AS price_tier,
+
     availability_365,
     availability_365_cleaned,
+    is_zero_availability,
     estimated_booked_nights_365,
     estimated_annual_revenue,
 

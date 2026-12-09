@@ -141,3 +141,19 @@ models:
             arguments:
               min_value: 1
               max_value: 5
+
+      - name: availability_365
+        description: "Raw listed days available in the next 365 days (integer; may contain negative/over-365 outliers prior to intermediate clamping)."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: -100
+              max_value: 10000
+
+      - name: house_rules
+        description: "Cleaned listing house rules text (nullable; empty strings normalized to NULL)."
+
+      - name: _loaded_at
+        description: "UTC ingestion timestamp when the raw record was loaded into Postgres."
+        data_tests:
+        - not_null

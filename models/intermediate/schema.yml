@@ -80,11 +80,6 @@ models:
               min_value: 1
               max_value: 365
 
-      - name: availability_365_cleaned
-        description: "Annual availability days clamped to [0, 365] bounds."
-        data_tests:
-          - not_null
-
       - name: estimated_booked_nights_365
         description: "Estimated annual booked nights calculated as 365 minus availability_365_cleaned."
         data_tests:
@@ -159,3 +154,44 @@ models:
             arguments:
               min_value: 1
               max_value: 5
+
+      - name: availability_365_cleaned
+        description: "Days available in the next 365 days, clamped to [0, 365]."
+        data_tests:
+        - not_null
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 0
+              max_value: 365
+
+      - name: is_zero_availability
+        description: "Boolean flag indicating listings with 0 available days (snoozed, blocked, or fully booked)."
+        data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: [true, false]
+              quote: false
+
+      - name: has_house_rules
+        description: "Boolean flag indicating whether the host provided non-empty house rules."
+        data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: [true, false]
+              quote: false
+
+      - name: is_extensive_house_rules
+        description: "Boolean flag indicating house rules exceeding the empirical 75th percentile length (> 380 characters)."
+        data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: [true, false]
+              quote: false
+
+      - name: _loaded_at
+        description: "Ingestion lineage timestamp carried forward from staging."
+        data_tests:
+        - not_null

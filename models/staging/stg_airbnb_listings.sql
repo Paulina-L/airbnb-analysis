@@ -43,8 +43,6 @@ type_cast_and_cleaned AS (
             ELSE 'Unknown'
         END AS cancellation_policy,
 
-        
-        NULLIF(TRIM(house_rules), '') AS house_rules,
 
         -- Geo coordinates (validated within NYC metro bounding box)
         CASE
@@ -125,7 +123,6 @@ type_cast_and_cleaned AS (
 
 
         CAST(NULLIF(TRIM(calculated_host_listings_count), '') AS INTEGER) AS calculated_host_listings_count,
-        CAST(NULLIF(TRIM(availability_365), '') AS INTEGER) AS availability_365,
 
 
         -- Construction year (regex-guarded against malformed text & overflow, bounded to valid NYC range)
@@ -136,8 +133,17 @@ type_cast_and_cleaned AS (
             ELSE NULL
         END AS construction_year,
 
-        -- Ingestion timestamp
-        _loaded_at
+        -- Availability, house rules & ingestion lineage
+        CASE
+            WHEN TRIM(availability_365) ~ '^-?[0-9]{1,9}(\.0+)?$'
+                THEN CAST(TRIM(availability_365) AS NUMERIC)::INTEGER
+            ELSE NULL
+        END AS availability_365,
+
+        NULLIF(TRIM(house_rules), '') AS house_rules,
+
+
+        CAST(_loaded_at AS TIMESTAMP) AS _loaded_at
 
     FROM source
 ),
