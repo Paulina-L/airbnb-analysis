@@ -72,9 +72,13 @@ models:
               values: ['Budget', 'Mid-Range', 'Luxury']
 
       - name: minimum_nights_cleaned
-        description: "Minimum nights clamped to [1, 365] bounds."
+        description: "Minimum nights required per booking, clamped to [1, 365] for BI and ML stability."
         data_tests:
-          - not_null
+        - not_null
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 1
+              max_value: 365
 
       - name: availability_365_cleaned
         description: "Annual availability days clamped to [0, 365] bounds."
