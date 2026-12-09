@@ -49,13 +49,12 @@ WITH base_cleaned AS (
             ELSE availability_365
         END AS availability_365_cleaned,
         house_rules,
-        _loaded_at,
+        _loaded_at
 
-        -- Dataset snapshot anchor date (prevents feature drift across run dates)
-        MAX(last_review_date) OVER () AS dataset_snapshot_date
+
     FROM {{ ref('stg_airbnb_listings') }}
     WHERE price > 0
-      AND price IS NOT NULL
+    AND price IS NOT NULL
 ),
 
 market_and_host_metrics AS (
@@ -92,7 +91,12 @@ market_and_host_metrics AS (
         ) AS borough_tier_id,
 
         -- Snapshot-relative temporal features
-        (dataset_snapshot_date - last_review_date) AS days_since_last_review
+        CASE
+            WHEN last_review_date IS NOT NULL
+                THEN GREATEST(0, CAST('{{ var("snapshot_date") }}' AS DATE) - last_review_date)
+            ELSE NULL
+        END AS days_since_last_review
+
 
     FROM base_cleaned
 )

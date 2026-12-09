@@ -116,3 +116,46 @@ models:
             arguments:
               min_value: 0
               max_value: 10000
+
+      - name: number_of_reviews
+        description: "Total count of reviews received by the listing (nulls coalesced to 0)."
+        data_tests:
+        - not_null
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 0
+              max_value: 10000
+
+      - name: has_reviews
+        description: "Boolean flag indicating whether the listing has at least one review."
+        data_tests:
+        - not_null
+        - accepted_values:
+            arguments:
+              values: [true, false]
+              quote: false
+
+      - name: days_since_last_review
+        description: "Days elapsed between last_review_date and snapshot_date (NULL if never reviewed)."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 0
+              max_value: 6000
+
+      - name: reviews_per_month
+        description: "Average monthly review velocity (nulls coalesced to 0)."
+        data_tests:
+        - not_null
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 0
+              max_value: 500
+
+      - name: review_rate_number
+        description: "Guest review rating on a 1 to 5 scale (preserved as NULL when unrated)."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 1
+              max_value: 5

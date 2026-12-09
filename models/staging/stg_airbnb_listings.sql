@@ -94,9 +94,36 @@ type_cast_and_cleaned AS (
         END AS minimum_nights,
 
 
-        CAST(NULLIF(TRIM(number_of_reviews), '') AS INTEGER) AS number_of_reviews,
-        CAST(NULLIF(TRIM(reviews_per_month), '') AS NUMERIC(5, 2)) AS reviews_per_month,
-        CAST(NULLIF(TRIM(review_rate_number), '') AS INTEGER) AS review_rate_number,
+        -- Reviews & rating metrics (regex-guarded for future-load resilience)
+        CASE
+            WHEN TRIM(number_of_reviews) ~ '^[0-9]{1,9}(\.0+)?$'
+                THEN CAST(TRIM(number_of_reviews) AS NUMERIC)::INTEGER
+            ELSE NULL
+        END AS number_of_reviews,
+
+        CASE
+            WHEN TRIM(last_review) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+             AND CAST(TRIM(last_review) AS DATE) BETWEEN DATE '2008-01-01' AND CAST('{{ var("snapshot_date") }}' AS DATE)
+                THEN CAST(TRIM(last_review) AS DATE)
+            WHEN TRIM(last_review) ~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
+             AND TO_DATE(TRIM(last_review), 'MM/DD/YYYY') BETWEEN DATE '2008-01-01' AND CAST('{{ var("snapshot_date") }}' AS DATE)
+                THEN TO_DATE(TRIM(last_review), 'MM/DD/YYYY')
+            ELSE NULL
+        END AS last_review_date,
+
+        CASE
+            WHEN TRIM(reviews_per_month) ~ '^[0-9]{1,6}(\.[0-9]+)?$'
+                THEN CAST(TRIM(reviews_per_month) AS NUMERIC(8, 2))
+            ELSE NULL
+        END AS reviews_per_month,
+
+        CASE
+            WHEN TRIM(review_rate_number) ~ '^[1-5](\.0+)?$'
+                THEN CAST(TRIM(review_rate_number) AS NUMERIC)::INTEGER
+            ELSE NULL
+        END AS review_rate_number,
+
+
         CAST(NULLIF(TRIM(calculated_host_listings_count), '') AS INTEGER) AS calculated_host_listings_count,
         CAST(NULLIF(TRIM(availability_365), '') AS INTEGER) AS availability_365,
 
@@ -108,9 +135,6 @@ type_cast_and_cleaned AS (
                 THEN CAST(TRIM(construction_year) AS NUMERIC)::INTEGER
             ELSE NULL
         END AS construction_year,
-
-        -- Date parsing (MM/DD/YYYY)
-        TO_DATE(NULLIF(TRIM(last_review), ''), 'MM/DD/YYYY') AS last_review_date,
 
         -- Ingestion timestamp
         _loaded_at

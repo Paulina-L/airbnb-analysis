@@ -109,3 +109,35 @@ models:
             arguments:
               min_value: -10000
               max_value: 10000
+
+      - name: number_of_reviews
+        description: "Total count of reviews received by the listing (non-negative integer)."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 0
+              max_value: 10000
+
+      - name: last_review_date
+        description: "Date of most recent review, bounded between Airbnb launch (2008-01-01) and snapshot_date."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: "'2008-01-01'"
+              max_value: "'2022-05-21'"
+
+      - name: reviews_per_month
+        description: "Average monthly review velocity (nullable when unreviewed)."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 0
+              max_value: 500
+
+      - name: review_rate_number
+        description: "Guest review rating on a 1 to 5 scale (nullable)."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: 1
+              max_value: 5
