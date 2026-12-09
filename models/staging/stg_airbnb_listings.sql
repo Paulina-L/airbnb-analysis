@@ -85,7 +85,15 @@ type_cast_and_cleaned AS (
         END AS service_fee,
 
         -- Numerical metrics (kept as INTEGER to allow negative outlier inspection in intermediate)
-        CAST(NULLIF(TRIM(minimum_nights), '') AS INTEGER) AS minimum_nights,
+        
+        -- Minimum nights (regex-guarded against malformed strings & integer overflow)
+        CASE
+            WHEN TRIM(minimum_nights) ~ '^-?[0-9]{1,9}(\.0+)?$'
+                THEN CAST(TRIM(minimum_nights) AS NUMERIC)::INTEGER
+            ELSE NULL
+        END AS minimum_nights,
+
+
         CAST(NULLIF(TRIM(number_of_reviews), '') AS INTEGER) AS number_of_reviews,
         CAST(NULLIF(TRIM(reviews_per_month), '') AS NUMERIC(5, 2)) AS reviews_per_month,
         CAST(NULLIF(TRIM(review_rate_number), '') AS INTEGER) AS review_rate_number,

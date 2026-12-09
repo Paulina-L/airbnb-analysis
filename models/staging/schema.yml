@@ -101,3 +101,11 @@ models:
             arguments:
               min_value: 1800
               max_value: 2022
+
+      - name: minimum_nights
+        description: "Raw minimum nights required per booking (parsed as integer; may contain negative/extreme outliers prior to intermediate clamping)."
+        data_tests:
+        - dbt_utils.accepted_range:
+            arguments:
+              min_value: -10000
+              max_value: 10000

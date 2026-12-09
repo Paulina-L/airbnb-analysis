@@ -26,6 +26,7 @@ WITH base_cleaned AS (
         price,
 
         COALESCE(service_fee, 0) AS service_fee,
+        
         minimum_nights,
         -- Clamp minimum_nights to realistic [1, 365] bounds for ML/BI stability
         CASE
@@ -33,6 +34,7 @@ WITH base_cleaned AS (
             WHEN minimum_nights > 365 THEN 365
             ELSE minimum_nights
         END AS minimum_nights_cleaned,
+
         COALESCE(number_of_reviews, 0) AS number_of_reviews,
         COALESCE(number_of_reviews, 0) > 0 AS has_reviews,
         last_review_date,
