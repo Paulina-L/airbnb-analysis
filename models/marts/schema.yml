@@ -1,0 +1,350 @@
+version: 2
+
+models:
+  - name: mart_nyc_airbnb_analytics
+    description: >
+      Production BI mart at the listing_id grain for NYC Airbnb market exploration,
+      neighborhood pricing benchmarks, revenue proxies, and host segmentation dashboards.
+    columns:
+      - name: listing_id
+        description: Unique Airbnb listing identifier (primary key).
+        tests:
+          - unique
+          - not_null
+      - name: host_id
+        description: "Airbnb host identifier (note: synthetic row-level noise mitigated via host_listing_count)."
+        tests:
+          - not_null
+      - name: listing_name
+        description: Cleaned listing title for BI table tooltips and search.
+      - name: host_name
+        description: Host display name for BI reporting.
+      - name: is_verified_host
+        description: Boolean indicator of whether the host's identity is verified.
+        tests:
+          - not_null
+      - name: host_listing_count
+        description: Total listings managed by the host (reconciled across synthetic ID anomalies).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: host_segment
+        description: Host portfolio classification (Single-Listing Host, Multi-Listing Host, Commercial Operator).
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Single-Listing Host', 'Multi-Listing Host', 'Commercial Operator']
+      - name: neighbourhood_group
+        description: Standardized NYC borough name (with 'Unknown' fallback).
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island', 'Unknown']
+      - name: neighbourhood
+        description: Standardized NYC neighborhood name (with 'Unknown' fallback).
+        tests:
+          - not_null
+      - name: latitude
+        description: Listing latitude bounded to NYC geographic coordinates [40.47, 40.92].
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 40.47
+              max_value: 40.92
+      - name: longitude
+        description: Listing longitude bounded to NYC geographic coordinates [-74.26, -73.70].
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -74.26
+              max_value: -73.70
+      - name: neighbourhood_listing_count
+        description: Total active-price listings within the listing's neighborhood.
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: neighbourhood_avg_price
+        description: Mean nightly price (USD) across listings in the same neighborhood.
+      - name: borough_avg_price
+        description: Mean nightly price (USD) across listings in the same borough.
+      - name: price_vs_neighbourhood_ratio
+        description: Ratio of listing nightly price to neighborhood mean price (falls back to borough mean when sample < 10).
+      - name: room_type
+        description: Standardized property room classification.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room', 'Unknown']
+      - name: cancellation_policy
+        description: Standardized host cancellation policy tier.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Flexible', 'Moderate', 'Strict', 'Unknown']
+      - name: is_instant_bookable
+        description: Boolean indicator of whether guests can book without prior host approval.
+        tests:
+          - not_null
+      - name: construction_year
+        description: Building construction year bounded to [1800, snapshot_year].
+      - name: building_age_years
+        description: Building age in years anchored deterministically to snapshot_year (2022).
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 250
+      - name: minimum_nights_cleaned
+        description: Minimum stay requirement in nights clamped to realistic [1, 365] bounds.
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 365
+      - name: has_house_rules
+        description: Boolean indicator of whether non-empty house rules text is provided.
+        tests:
+          - not_null
+      - name: is_extensive_house_rules
+        description: Boolean indicator of whether house rules exceed the empirical P75 length (380 characters).
+        tests:
+          - not_null
+      - name: price
+        description: Nightly listing price in USD (filtered strictly > 0).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0.01
+              inclusive: true
+      - name: log_price
+        description: Natural logarithm of nightly listing price.
+        tests:
+          - not_null
+      - name: service_fee
+        description: Platform service fee in USD (coalesced to 0 when missing).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: service_fee_ratio
+        description: Ratio of service_fee to nightly price.
+      - name: total_first_night_cost
+        description: Sum of nightly price plus platform service fee.
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= price"
+      - name: price_tier
+        description: Local market price tercile (Budget, Mid-Range, Luxury) with borough fallback for sparse neighborhoods.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Budget', 'Mid-Range', 'Luxury']
+      - name: availability_365_cleaned
+        description: Calendar days available over the next 365 days clamped to [0, 365].
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 365
+      - name: is_zero_availability
+        description: Flag identifying snoozed or fully blocked calendars (availability_365_cleaned = 0).
+        tests:
+          - not_null
+      - name: estimated_booked_nights_365
+        description: Estimated annual booked nights (365 - availability_365_cleaned).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 365
+      - name: estimated_annual_revenue
+        description: Annualized revenue proxy (price * estimated_booked_nights_365).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: number_of_reviews
+        description: Cumulative lifetime review count (coalesced to 0).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: has_reviews
+        description: Boolean indicator of whether the listing has at least one review.
+        tests:
+          - not_null
+      - name: last_review_date
+        description: Most recent valid review date bounded to [2008-01-01, snapshot_date].
+      - name: days_since_last_review
+        description: Days elapsed between last_review_date and snapshot_date (2022-05-21).
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: reviews_per_month
+        description: Average monthly review velocity (coalesced to 0 for unreviewed listings).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: review_rate_number
+        description: Guest review rating on a 1–5 scale (NULL preserved for unrated listings).
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 5
+      - name: _loaded_at
+        description: Warehouse ingestion timestamp from raw staging lineage.
+
+  - name: mart_ml_pricing_features
+    description: >
+      Leakage-free ML feature mart at the listing_id grain. Excludes all target-derived
+      and post-pricing attributes (service_fee, price_tier, neighbourhood_avg_price,
+      borough_avg_price, price_vs_neighbourhood_ratio, estimated_annual_revenue).
+    columns:
+      - name: listing_id
+        description: Unique listing primary key for train/validation tracking (excluded from feature matrix X).
+        tests:
+          - unique
+          - not_null
+      - name: neighbourhood_group
+        description: Standardized NYC borough name.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island', 'Unknown']
+      - name: neighbourhood
+        description: Standardized NYC neighborhood name.
+        tests:
+          - not_null
+      - name: latitude
+        description: Listing latitude bounded to NYC coordinates [40.47, 40.92].
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 40.47
+              max_value: 40.92
+      - name: longitude
+        description: Listing longitude bounded to NYC coordinates [-74.26, -73.70].
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -74.26
+              max_value: -73.70
+      - name: neighbourhood_listing_count
+        description: Local market supply density (active listings in the same neighborhood).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: room_type
+        description: Standardized property room classification.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room', 'Unknown']
+      - name: cancellation_policy
+        description: Standardized host cancellation policy tier.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Flexible', 'Moderate', 'Strict', 'Unknown']
+      - name: is_instant_bookable
+        description: Boolean indicator of instant booking availability.
+        tests:
+          - not_null
+      - name: building_age_years
+        description: Building age in years anchored to snapshot_year (2022); imputed inside sklearn Pipeline.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 250
+      - name: minimum_nights_cleaned
+        description: Minimum stay requirement in nights clamped to [1, 365].
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 365
+      - name: has_house_rules
+        description: Boolean indicator of whether house rules text exists.
+        tests:
+          - not_null
+      - name: is_extensive_house_rules
+        description: Boolean indicator of whether house rules exceed 380 characters (empirical P75).
+        tests:
+          - not_null
+      - name: is_verified_host
+        description: Boolean indicator of verified host identity.
+        tests:
+          - not_null
+      - name: host_listing_count
+        description: Total listings managed by the host.
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+      - name: host_segment
+        description: Host portfolio tier (Single-Listing Host, Multi-Listing Host, Commercial Operator).
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Single-Listing Host', 'Multi-Listing Host', 'Commercial Operator']
+      - name: availability_365_cleaned
+        description: Calendar days available over the next 365 days clamped to [0, 365].
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 365
+      - name: is_zero_availability
+        description: Flag isolating snoozed or blocked calendars (availability_365_cleaned = 0).
+        tests:
+          - not_null
+      - name: number_of_reviews
+        description: Cumulative lifetime review count.
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: has_reviews
+        description: Boolean indicator of whether the listing has any reviews.
+        tests:
+          - not_null
+      - name: days_since_last_review
+        description: Days elapsed since last valid review relative to snapshot_date; imputed inside sklearn Pipeline.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: reviews_per_month
+        description: Average monthly review velocity.
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: review_rate_number
+        description: Guest review rating (1–5 scale, NULL preserved for unrated listings); imputed inside sklearn Pipeline.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 5
+      - name: log_price
+        description: Natural logarithm of nightly price (primary regression target).
+        tests:
+          - not_null
+      - name: price
+        description: Raw nightly price in USD (retained strictly for back-transformed RMSE/MAE reporting).
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0.01
+              inclusive: true
