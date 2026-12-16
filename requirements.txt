@@ -6,7 +6,6 @@ sqlfluff
 sqlfluff-templater-dbt
 pre-commit
 dbt-postgres
-
 pandas
 numpy
 scikit-learn
