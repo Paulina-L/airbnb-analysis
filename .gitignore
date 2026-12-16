@@ -22,12 +22,13 @@ include/
 **/.ipynb_checkpoints/
 
 # ==========================================
-# Python Cache & Compiled Files
+# Python
 # ==========================================
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
+models_artifacts/
 
 # ==========================================
 # IDE & System Files

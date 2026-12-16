@@ -5,3 +5,13 @@ python-dotenv
 sqlfluff
 sqlfluff-templater-dbt
 pre-commit
+dbt-postgres
+
+pandas
+numpy
+scikit-learn
+sqlalchemy
+psycopg2-binary
+joblib
+pytest
+python-dotenv
