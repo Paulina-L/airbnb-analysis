@@ -11,6 +11,14 @@ jobs:
     name: Validate dbt Project & DAG
     runs-on: ubuntu-latest
 
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ci_user
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: airbnb_ci
+      POSTGRES_SCHEMA: analytics
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,26 +33,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install dbt-postgres
 
-      - name: Create stateless CI profiles.yml
-        run: |
-          mkdir -p ~/.dbt
-          cat <<EOF > ~/.dbt/profiles.yml
-          airbnb-analysis:
-            target: ci
-            outputs:
-              ci:
-                type: postgres
-                host: localhost
-                port: 5432
-                user: ci_user
-                pass: ci_password
-                dbname: airbnb_ci
-                schema: analytics
-                threads: 4
-          EOF
-
       - name: Install dbt packages (dbt_utils)
         run: dbt deps
 
       - name: Parse dbt models, sources, tests, and YAML contracts
         run: dbt parse --no-partial-parse
+
