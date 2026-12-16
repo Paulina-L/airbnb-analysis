@@ -1,0 +1,41 @@
+name: CI - dbt & Python Quality Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  dbt-parse:
+    name: Validate dbt Project & DAG
+    runs-on: ubuntu-latest
+
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ci_user
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: airbnb_ci
+      POSTGRES_SCHEMA: analytics
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt-postgres
+        run: |
+          python -m pip install --upgrade pip
+          pip install dbt-postgres
+
+      - name: Install dbt packages (dbt_utils)
+        run: dbt deps
+
+      - name: Parse dbt models, sources, tests, and YAML contracts
+        run: dbt parse --no-partial-parse
+
