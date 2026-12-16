@@ -39,7 +39,7 @@ def build_preprocessor(scale_numeric: bool = False) -> ColumnTransformer:
 
     boolean_pipeline = Pipeline(
         steps=[
-            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("encoder", OneHotEncoder(drop="if_binary", handle_unknown="ignore", sparse_output=False)),
         ]
     )
 
