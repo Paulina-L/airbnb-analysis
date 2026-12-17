@@ -40,12 +40,11 @@ models:
               max_value: 10000
 
       - name: room_type
-        description: "Standardized listing accommodation type ('Entire home/apt', 'Private room', 'Shared room', 'Hotel room', or 'Unknown')."
+        description: "Standardized listing accommodation type ('Entire home/apt', 'Private room', 'Shared room', 'Hotel room'; nullable when missing or unrecognized).."
         data_tests:
-          - not_null
           - accepted_values:
               arguments:
-                values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room', 'Unknown']
+                values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room']
 
       - name: is_instant_bookable
         description: "Boolean flag indicating whether guests can book without prior host approval (defaults to FALSE if missing)."
@@ -58,17 +57,14 @@ models:
                 quote: false
                 
       - name: neighbourhood_group
-        description: "NYC borough name (standardized, defaulting to 'Unknown' when missing or unrecognized)."
+        description: "NYC borough name (standardized; nullable when missing or unrecognized)"
         data_tests:
-          - not_null
           - accepted_values:
               arguments:
-                values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island', 'Unknown']
+                values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island']
                 
       - name: neighbourhood
-        description: "NYC neighborhood name (defaulting to 'Unknown' when missing)."
-        data_tests:
-          - not_null
+        description: "NYC neighborhood name (NULL when missing)."
 
       - name: latitude
         description: "Listing latitude (validated within NYC bounding box 40.47 to 40.92)."
@@ -87,12 +83,11 @@ models:
                 max_value: -73.70
 
       - name: cancellation_policy
-        description: "Standardized listing cancellation policy ('Flexible', 'Moderate', 'Strict', or 'Unknown')."
+        description: "Standardized listing cancellation policy ('Flexible', 'Moderate', 'Strict'; nullable when missing or unrecognized)."
         data_tests:
-          - not_null
           - accepted_values:
               arguments:
-                values: ['Flexible', 'Moderate', 'Strict', 'Unknown']
+                values: ['Flexible', 'Moderate', 'Strict']
 
       - name: construction_year
         description: "Year the listing building was constructed (regex-validated and bounded between 1800 and snapshot_year)."

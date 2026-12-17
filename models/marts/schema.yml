@@ -37,15 +37,13 @@ models:
           - accepted_values:
               values: ['Single-Listing Host', 'Multi-Listing Host', 'Commercial Operator']
       - name: neighbourhood_group
-        description: Standardized NYC borough name (with 'Unknown' fallback).
+        description: Standardized NYC borough name (nullable when missing or unrecognized).
         tests:
-          - not_null
           - accepted_values:
-              values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island', 'Unknown']
+              values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island']
       - name: neighbourhood
-        description: Standardized NYC neighborhood name (with 'Unknown' fallback).
-        tests:
-          - not_null
+        description: Standardized NYC neighborhood name (nullable when missing).
+
       - name: latitude
         description: Listing latitude bounded to NYC geographic coordinates [40.47, 40.92].
         tests:
@@ -61,7 +59,6 @@ models:
       - name: neighbourhood_listing_count
         description: Total active-price listings within the listing's neighborhood.
         tests:
-          - not_null
           - dbt_utils.accepted_range:
               min_value: 1
               inclusive: true
@@ -74,15 +71,13 @@ models:
       - name: room_type
         description: Standardized property room classification.
         tests:
-          - not_null
           - accepted_values:
-              values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room', 'Unknown']
+              values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room']
       - name: cancellation_policy
         description: Standardized host cancellation policy tier.
         tests:
-          - not_null
           - accepted_values:
-              values: ['Flexible', 'Moderate', 'Strict', 'Unknown']
+              values: ['Flexible', 'Moderate', 'Strict']
       - name: is_instant_bookable
         description: Boolean indicator of whether guests can book without prior host approval.
         tests:
@@ -216,13 +211,10 @@ models:
       - name: neighbourhood_group
         description: Standardized NYC borough name.
         tests:
-          - not_null
           - accepted_values:
-              values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island', 'Unknown']
+              values: ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island']
       - name: neighbourhood
         description: Standardized NYC neighborhood name.
-        tests:
-          - not_null
       - name: latitude
         description: Listing latitude bounded to NYC coordinates [40.47, 40.92].
         tests:
@@ -238,20 +230,17 @@ models:
       - name: neighbourhood_listing_count
         description: Local market supply density (active listings in the same neighborhood).
         tests:
-          - not_null
           - dbt_utils.accepted_range:
               min_value: 1
               inclusive: true
       - name: room_type
         description: Standardized property room classification.
         tests:
-          - not_null
           - accepted_values:
-              values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room', 'Unknown']
+              values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room']
       - name: cancellation_policy
         description: Standardized host cancellation policy tier.
         tests:
-          - not_null
           - accepted_values:
               values: ['Flexible', 'Moderate', 'Strict', 'Unknown']
       - name: is_instant_bookable
