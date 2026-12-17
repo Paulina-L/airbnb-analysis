@@ -1,11 +1,8 @@
 dbt-postgres
 boto3
-psycopg[binary]
-python-dotenv
 sqlfluff
 sqlfluff-templater-dbt
 pre-commit
-dbt-postgres
 pandas
 numpy
 scikit-learn
