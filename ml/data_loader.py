@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 from sqlalchemy import create_engine, text
 
 from ml.config import (
@@ -57,7 +58,7 @@ def prepare_features_and_target(
         X[col] = X[col].astype("int64")
 
     for col in CATEGORICAL_FEATURES:
-        X[col] = X[col].astype("string")
+        X[col] = X[col].astype("object").where(X[col].notna(), np.nan)
 
     y = pd.to_numeric(df[TARGET_COL], errors="raise").astype("float64")
     raw_price = pd.to_numeric(df[RAW_PRICE_COL], errors="raise").astype("float64")

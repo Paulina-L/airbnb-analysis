@@ -22,25 +22,25 @@ type_cast_and_cleaned AS (
             WHEN 'queens' THEN 'Queens'
             WHEN 'bronx' THEN 'Bronx'
             WHEN 'staten island' THEN 'Staten Island'
-            ELSE 'Unknown'
+            ELSE NULL
         END AS neighbourhood_group,
 
         --- big number of nieghbourhoods, if null = unknown
-        COALESCE(NULLIF(TRIM(neighbourhood), ''), 'Unknown') AS neighbourhood,
+        NULLIF(TRIM(neighbourhood), '') AS neighbourhood,
 
         CASE
             WHEN LOWER(TRIM(room_type)) = 'entire home/apt' THEN 'Entire home/apt'
             WHEN LOWER(TRIM(room_type)) = 'private room' THEN 'Private room'
             WHEN LOWER(TRIM(room_type)) = 'shared room' THEN 'Shared room'
             WHEN LOWER(TRIM(room_type)) = 'hotel room' THEN 'Hotel room'
-            ELSE 'Unknown'
+            ELSE NULL
         END AS room_type,
 
         CASE
             WHEN LOWER(TRIM(cancellation_policy)) = 'flexible' THEN 'Flexible'
             WHEN LOWER(TRIM(cancellation_policy)) = 'moderate' THEN 'Moderate'
             WHEN LOWER(TRIM(cancellation_policy)) = 'strict' THEN 'Strict'
-            ELSE 'Unknown'
+            ELSE NULL
         END AS cancellation_policy,
 
 

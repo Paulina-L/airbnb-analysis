@@ -99,9 +99,21 @@ market_and_host_metrics AS (
         ) AS host_listing_count,
 
         -- Local market context
-        COUNT(*) OVER (PARTITION BY neighbourhood) AS neighbourhood_listing_count,
-        ROUND(AVG(price) OVER (PARTITION BY neighbourhood), 2) AS neighbourhood_avg_price,
-        ROUND(AVG(price) OVER (PARTITION BY neighbourhood_group), 2) AS borough_avg_price,
+        CASE
+            WHEN neighbourhood IS NOT NULL
+                THEN COUNT(*) OVER (PARTITION BY neighbourhood)
+            ELSE NULL
+        END AS neighbourhood_listing_count,
+        CASE
+            WHEN neighbourhood IS NOT NULL
+                THEN ROUND(AVG(price) OVER (PARTITION BY neighbourhood), 2)
+            ELSE NULL
+        END AS neighbourhood_avg_price,
+        CASE
+            WHEN neighbourhood_group IS NOT NULL
+                THEN ROUND(AVG(price) OVER (PARTITION BY neighbourhood_group), 2)
+            ELSE NULL
+        END AS borough_avg_price,
 
         -- Deterministic terciles at both neighbourhood and borough levels
         NTILE(3) OVER (
@@ -141,7 +153,7 @@ SELECT
     ROUND(
         price / NULLIF(
             CASE
-                WHEN neighbourhood <> 'Unknown' AND neighbourhood_listing_count >= 10
+                WHEN neighbourhood IS NOT NULL AND neighbourhood_listing_count >= 10
                     THEN neighbourhood_avg_price
                 ELSE borough_avg_price
             END,
@@ -170,7 +182,7 @@ SELECT
     total_first_night_cost,
     CASE
         -- Use neighbourhood tercile when known and sample size >= 10, else fall back to borough tercile
-        WHEN neighbourhood <> 'Unknown' AND neighbourhood_listing_count >= 10 THEN
+        WHEN neighbourhood IS NOT NULL AND neighbourhood_listing_count >= 10 THEN
             CASE neighbourhood_tier_id
                 WHEN 1 THEN 'Budget'
                 WHEN 2 THEN 'Mid-Range'

@@ -59,9 +59,7 @@ models:
               expression: ">= price"
 
       - name: price_vs_neighbourhood_ratio
-        description: "Ratio of listing price to average nightly price in the same neighbourhood."
-        data_tests:
-          - not_null
+        description: "Ratio of listing price to average nightly price in the same neighbourhood (falls back to borough average; NULL if geography is missing)."
 
       - name: price_tier
         description: "Local market price tercile ('Budget', 'Mid-Range', or 'Luxury')."
@@ -91,9 +89,7 @@ models:
           - not_null
           
       - name: neighbourhood
-        description: "NYC neighborhood name (defaulting to 'Unknown' when missing)."
-        data_tests:
-          - not_null
+        description: "NNYC neighborhood name (nullable when missing)."
 
       - name: building_age_years
         description: "Age of the building in years relative to the dataset snapshot year."
