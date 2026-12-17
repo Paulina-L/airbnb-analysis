@@ -46,3 +46,5 @@ target/
 dbt_packages/
 logs/
 
+
+artifacts/
