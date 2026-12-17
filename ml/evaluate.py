@@ -11,6 +11,7 @@ from sklearn.linear_model import Ridge
 from sklearn.model_selection import KFold, cross_validate
 from sklearn.pipeline import Pipeline
 
+from ml.config import ARTIFACTS_DIR
 from ml.data_loader import load_training_data
 from ml.features import build_preprocessor
 
@@ -80,9 +81,8 @@ def main() -> None:
     results = run_cv_comparison(X, y)
     print(json.dumps(results, indent=2))
 
-    artifacts_dir = Path("artifacts")
-    artifacts_dir.mkdir(exist_ok=True)
-    out_path = artifacts_dir / "cv_evaluation.json"
+    ARTIFACTS_DIR.mkdir(exist_ok=True)
+    out_path = ARTIFACTS_DIR / "cv_evaluation.json"
     out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"Saved CV evaluation to {out_path}")
 
