@@ -116,16 +116,6 @@ Every column group in `stg_airbnb_listings` and `int_airbnb_listings` was profil
 ├── packages.yml                    # dbt package dependencies (dbt_utils)
 ├── profiles.yml                    # env_var()-driven dbt connection profile
 └── requirements.txt                # Pinned Python dependencies
-```[cite: 20, 22]
-
-Then push that one-line cleanup:
-```powershell
-git add README.md
-git commit -m "docs: sync repository tree in README with repo"
-git push
-
-```
-
 ---
 
 ## How to Run Locally
