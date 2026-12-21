@@ -33,6 +33,14 @@ from ml.config import (  # noqa: E402
 ANALYTICS_MART_TABLE = "mart_nyc_airbnb_analytics"
 CV_EVALUATION_PATH = ARTIFACTS_DIR / "cv_evaluation.json"
 
+LAST_REVIEW_BUCKETS: dict[str, float] = {
+    "Within last week": 3.0,
+    "Within last month": 15.0,
+    "1–3 months ago": 60.0,
+    "3–12 months ago": 180.0,
+    "Over a year ago": 500.0,
+}
+
 st.set_page_config(
     page_title="NYC Airbnb Analytics & Price Estimator",
     page_icon="🗽",
@@ -191,73 +199,84 @@ def main() -> None:
             "as a directional baseline rather than an exact appraisal."
         )
 
-        with st.form("price_estimator_form"):
-            col1, col2, col3 = st.columns(3)
+        # Placed outside st.form so Neighbourhood updates immediately when Borough changes
+        col1, col2, col3 = st.columns(3)
 
-            with col1:
-                borough = st.selectbox(
-                    "Neighbourhood Group (Borough)",
-                    sorted(df["neighbourhood_group"].dropna().unique().tolist()),
-                )
-                nh_options = sorted(
-                    df.loc[df["neighbourhood_group"] == borough, "neighbourhood"]
-                    .dropna()
-                    .unique()
-                    .tolist()
-                )
-                neighbourhood = st.selectbox("Neighbourhood", nh_options)
-                room_type = st.selectbox(
-                    "Room Type",
-                    sorted(df["room_type"].dropna().unique().tolist()),
-                )
-                cancellation_policy = st.selectbox(
-                    "Cancellation Policy",
-                    sorted(df["cancellation_policy"].dropna().unique().tolist()),
-                )
-                host_segment = st.selectbox(
-                    "Host Segment",
-                    sorted(df["host_segment"].dropna().unique().tolist()),
-                )
+        with col1:
+            borough = st.selectbox(
+                "Neighbourhood Group (Borough)",
+                sorted(df["neighbourhood_group"].dropna().unique().tolist()),
+            )
+            nh_options = sorted(
+                df.loc[df["neighbourhood_group"] == borough, "neighbourhood"]
+                .dropna()
+                .unique()
+                .tolist()
+            )
+            neighbourhood = st.selectbox("Neighbourhood", nh_options)
+            room_type = st.selectbox(
+                "Room Type",
+                sorted(df["room_type"].dropna().unique().tolist()),
+            )
+            cancellation_policy = st.selectbox(
+                "Cancellation Policy",
+                sorted(df["cancellation_policy"].dropna().unique().tolist()),
+            )
+            host_segment = st.selectbox(
+                "Host Segment",
+                sorted(df["host_segment"].dropna().unique().tolist()),
+            )
 
-            with col2:
-                # Default lat/lon/listing count silently from selected neighbourhood's median
-                nh_slice = df[df["neighbourhood"] == neighbourhood]
-                default_lat = float(nh_slice["latitude"].median())
-                default_lon = float(nh_slice["longitude"].median())
-                default_nh_count = float(nh_slice["neighbourhood_listing_count"].median())
+        with col2:
+            nh_slice = df[df["neighbourhood"] == neighbourhood]
+            default_lat = float(nh_slice["latitude"].median())
+            default_lon = float(nh_slice["longitude"].median())
+            default_nh_count = float(nh_slice["neighbourhood_listing_count"].median())
 
-                # Default host_listing_count silently from selected host_segment's median
-                seg_slice = df[df["host_segment"] == host_segment]
-                default_host_count = (
-                    float(seg_slice["host_listing_count"].median())
-                    if "host_listing_count" in df.columns and len(seg_slice) > 0
-                    else 1.0
-                )
+            seg_slice = df[df["host_segment"] == host_segment]
+            default_host_count = (
+                float(seg_slice["host_listing_count"].median())
+                if "host_listing_count" in df.columns and len(seg_slice) > 0
+                else 1.0
+            )
 
-                minimum_nights = st.slider("Minimum Nights", 1, 365, 3)
-                availability_365 = st.slider("Availability (days/year)", 0, 365, 180)
-                building_age_years = st.number_input(
-                    "Building Age (years)", min_value=0.0, max_value=150.0, value=15.0
-                )
+            minimum_nights = st.slider("Minimum Nights", 1, 365, 3, step=1)
+            availability_365 = st.slider("Availability (days/year)", 0, 365, 180, step=1)
+            building_age_years = st.number_input(
+                "Building Age (years)",
+                min_value=0,
+                max_value=150,
+                value=15,
+                step=1,
+            )
 
-            with col3:
-                number_of_reviews = st.number_input(
-                    "Number of Reviews", min_value=0, max_value=1000, value=10
+        with col3:
+            has_reviews = st.checkbox("Has Reviews", value=True)
+            if has_reviews:
+                review_rate_number = st.slider(
+                    "Review Rating",
+                    min_value=1,
+                    max_value=5,
+                    value=4,
+                    step=1,
+                    format="%d ★",
                 )
-                days_since_last_review = st.number_input(
-                    "Days Since Last Review", min_value=0.0, max_value=5000.0, value=30.0
+                last_review_label = st.select_slider(
+                    "Last Review Recency",
+                    options=list(LAST_REVIEW_BUCKETS.keys()),
+                    value="Within last month",
                 )
-                reviews_per_month = st.number_input(
-                    "Reviews per Month", min_value=0.0, max_value=50.0, value=1.0
-                )
-                review_rate_number = st.slider("Review Rating (1-5)", 1.0, 5.0, 4.0, step=1.0)
+                days_since_last_review = LAST_REVIEW_BUCKETS[last_review_label]
+            else:
+                review_rate_number = np.nan
+                days_since_last_review = np.nan
 
-                is_instant_bookable = st.checkbox("Instant Bookable", value=False)
-                is_verified_host = st.checkbox("Verified Host", value=True)
-                has_house_rules = st.checkbox("Has House Rules", value=True)
-                is_extensive_house_rules = st.checkbox("Extensive House Rules", value=False)
+            is_instant_bookable = st.checkbox("Instant Bookable", value=False)
+            is_verified_host = st.checkbox("Verified Host", value=True)
+            has_house_rules = st.checkbox("Has House Rules", value=True)
+            is_extensive_house_rules = st.checkbox("Extensive House Rules", value=False)
 
-            submitted = st.form_submit_button("Predict Nightly Price")
+        submitted = st.button("Predict Nightly Price", type="primary")
 
         if submitted:
             if availability_365 == 0:
@@ -266,24 +285,37 @@ def main() -> None:
                     "Showing the estimated baseline nightly rate if it were listed."
                 )
 
+            # Default hidden review volume metrics to reviewed medians when has_reviews=True
+            reviewed_df = df[df["number_of_reviews"] > 0]
+            default_num_reviews = (
+                float(reviewed_df["number_of_reviews"].median())
+                if len(reviewed_df) > 0
+                else 1.0
+            )
+            default_reviews_per_month = (
+                float(reviewed_df["reviews_per_month"].median())
+                if "reviews_per_month" in reviewed_df.columns and len(reviewed_df) > 0
+                else 1.0
+            )
+
             inputs = {
                 "latitude": default_lat,
                 "longitude": default_lon,
                 "neighbourhood_listing_count": default_nh_count,
-                "building_age_years": building_age_years,
+                "building_age_years": float(building_age_years),
                 "minimum_nights_cleaned": minimum_nights,
                 "host_listing_count": default_host_count,
                 "availability_365_cleaned": availability_365,
-                "number_of_reviews": number_of_reviews,
-                "days_since_last_review": days_since_last_review if number_of_reviews > 0 else np.nan,
-                "reviews_per_month": reviews_per_month if number_of_reviews > 0 else np.nan,
-                "review_rate_number": review_rate_number if number_of_reviews > 0 else np.nan,
+                "number_of_reviews": default_num_reviews if has_reviews else 0.0,
+                "days_since_last_review": days_since_last_review,
+                "reviews_per_month": default_reviews_per_month if has_reviews else np.nan,
+                "review_rate_number": float(review_rate_number) if has_reviews else np.nan,
                 "is_instant_bookable": is_instant_bookable,
                 "has_house_rules": has_house_rules,
                 "is_extensive_house_rules": is_extensive_house_rules,
                 "is_verified_host": is_verified_host,
                 "is_zero_availability": availability_365 == 0,
-                "has_reviews": number_of_reviews > 0,
+                "has_reviews": has_reviews,
                 "neighbourhood_group": borough,
                 "neighbourhood": neighbourhood,
                 "room_type": room_type,
@@ -295,11 +327,10 @@ def main() -> None:
             pred_log = float(model.predict(X_input)[0])
             pred_dollar = float(np.exp(pred_log))
 
-            m1, m2 = st.columns(2)
-            m1.metric("Predicted Nightly Price", f"${pred_dollar:,.2f}")
-            m2.metric("Predicted log_price", f"{pred_log:.4f}")
+            st.metric("Predicted Nightly Price", f"${pred_dollar:,.2f}")
 
             with st.expander("Inspect exact inference payload"):
+                st.caption(f"Model raw `log_price`: `{pred_log:.4f}`")
                 st.dataframe(X_input, use_container_width=True)
 
     # ------------------------------------------------------------------
