@@ -101,22 +101,29 @@ Every column group in `stg_airbnb_listings` and `int_airbnb_listings` was profil
 │   ├── marts_checks.sql
 │   └── raw_data_profiling.sql
 ├── app/streamlit_app.py            # Market Overview, Price Estimator & Model Evaluation UI
+├── docs/                           # App screenshots for README
 ├── ml/                             # Feature config, data loader, pipeline & 5-fold CV training
 ├── models/
 │   ├── staging/                    # stg_airbnb_listings.sql, sources.yml, schema.yml
 │   ├── intermediate/               # int_airbnb_listings.sql, schema.yml
 │   └── marts/                      # mart_nyc_airbnb_analytics & mart_ml_pricing_features
-├── notebooks/                      # Exploratory analysis notebooks
-├── sql/                            # Supporting SQL scripts
 ├── src/ingest_s3_to_postgres.py    # Idempotent S3/local → Postgres COPY loader
 ├── tests/                          # Synthetic unit, contract & leakage tests (pytest)
-├── docker-compose.yml              # Containerized PostgreSQL 17 with healthcheck
-├── dbt_project.yml                 # Layer routing & snapshot_date / snapshot_year vars
-├── packages.yml                    # dbt package dependencies (dbt_utils)
-├── package-lock.yml                # Locked dbt package versions
-├── profiles.yml                    # env_var()-driven dbt connection profile
 ├── .env.example                    # Sanitized environment variable template
+├── dbt_project.yml                 # Layer routing & snapshot_date / snapshot_year vars
+├── docker-compose.yml              # Containerized PostgreSQL 17 with healthcheck
+├── package-lock.yml                # Locked dbt package versions
+├── packages.yml                    # dbt package dependencies (dbt_utils)
+├── profiles.yml                    # env_var()-driven dbt connection profile
 └── requirements.txt                # Pinned Python dependencies
+```[cite: 20, 22]
+
+Then push that one-line cleanup:
+```powershell
+git add README.md
+git commit -m "docs: sync repository tree in README with repo"
+git push
+
 ```
 
 ---
