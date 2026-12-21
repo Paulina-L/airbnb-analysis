@@ -5,6 +5,7 @@ An end-to-end analytics engineering and machine learning project built on **NYC 
 Rather than chasing an inflated R² with leakage features, this project prioritizes **data integrity, evidence-based modeling, honest evaluation metrics (5-fold CV `log_r2 ≈ 0.015`)**, and thorough root-cause investigation.
 
 ---
+**Dataset:** [Airbnb Open Data (Kaggle)](https://www.kaggle.com/datasets/arianazmoudeh/airbnbopendata)
 
 ## Architecture
 
